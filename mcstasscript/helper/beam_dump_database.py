@@ -22,16 +22,17 @@ class BeamDumpDatabase:
         self.data = {}
 
         self.database_path = os.path.join(self.path, self.name + "_db")
-        if os.path.isdir(self.database_path):
-            self.load_database(self.database_path)
-        else:
-            self.create_new_database(self.database_path)
+        self.create_new_database(self.database_path)
+        self.load_database(self.database_path)
 
     def create_new_database(self, path):
         """
         Creates directory for database, may be expanded in future
+
+        An existing directory is left as it is, so concurrent callers (for
+        example parallel processes building the same instrument) do not fail.
         """
-        os.mkdir(path)
+        os.makedirs(path, exist_ok=True)
 
     def load_database(self, path):
         """
@@ -72,8 +73,7 @@ class BeamDumpDatabase:
         Returns path to the folder whether it was created here or existed
         """
         dump_point_path = os.path.join(self.database_path, dump_point)
-        if not os.path.isdir(dump_point_path):
-            os.mkdir(dump_point_path)
+        os.makedirs(dump_point_path, exist_ok=True)
 
         return dump_point_path
 
